@@ -1,0 +1,85 @@
+name: BlockingDead
+mode: BlockingDead
+type: Match
+aliases: [bdgame]
+team-options:
+  named-teams: false
+  team-size: 1-8
+  team-amount: 1
+  team-selection: none
+modules:
+  - arena-restoration
+lives:
+  enabled: true
+  amount: 1
+victory-conditions: {}
+events:
+  on-join:
+    - join-random-team
+    - store{types=all}
+    - change-gamemode{gamemode=adventure}
+    - flight{enabled=false}
+    - teleport{location=waitroom}
+  on-spectate:
+    - store{types=all}
+    - change-gamemode{gamemode=spectator}
+    - flight{enabled=true}
+  on-leave:
+    - clear-effects
+    - restore{types=all}
+  on-death:
+    - respawn
+    - delay{ticks=1}
+    - change-gamemode{gamemode=spectator}
+    - change-role{role=spectating}
+options:
+  - block-break{enabled=false}
+  - block-place{enabled=false}
+  - block-interact{enabled=true}
+  - keep-inventory{enabled=false}
+  - keep-experience{enabled=false}
+initial-phase: waiting
+phases:
+  waiting:
+    allow-join: true
+    next-phase: countdown
+    options:
+      - damage-players{option=never}
+  countdown:
+    allow-join: true
+    allow-spectate: true
+    revert-phase: true
+    next-phase: ingame
+    countdown-time: 15s
+    options:
+      - damage-players{option=never}
+  ingame:
+    allow-join: false
+    allow-spectate: true
+    next-phase: victory
+    options:
+      - damage-players{option=always}
+      - block-interact{enabled=true}
+      - keep-inventory{enabled=false}
+    events:
+      on-start:
+        - teleport{location=team_spawn}
+        - play-sound{sound=block.note_block.pling;pitch=2;volume=1}
+  victory:
+    allow-join: false
+    allow-spectate: false
+    next-phase: waiting
+    duration: 10s
+    events:
+      on-complete:
+        - leave
+        - restore-arena
+      on-victory:
+        - send-message{message=<green>You were extracted. You survived Blocking Dead.</green>}
+        - play-sound{sound=entity.player.levelup;pitch=1;volume=1}
+      on-lose:
+        - send-message{message=<red>You did not make it to the rescue.</red>}
+        - play-sound{sound=block.anvil.place;pitch=0;volume=1}
+      on-draw:
+        - send-message{message=<red>Nobody reached the rescue in time.</red>}
+        - play-sound{sound=block.beacon.deactivate;pitch=0;volume=1}

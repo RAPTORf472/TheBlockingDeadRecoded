@@ -1,0 +1,44 @@
+# Verbose console logs for world bind, spawn skips, and cancelled zombies.
+# Can also be toggled in-game with /bd debug
+debug: false
+
+match:
+  min-players: 2
+  max-players: 8
+  max-duration-seconds: 600
+  zombie-start-delay-seconds: 30
+  spawn-iframes-seconds: 2
+  # In-match sidebar: time, alive, horde, your kills, extract.
+  scoreboard: true
+
+extraction:
+  travel-window-seconds: 90
+  last-stand-seconds: 180
+  fireworks-period-ticks: 40
+  hunter-zombies: 12
+  missed-effects:
+    - BLINDNESS:1:400
+    - SLOWNESS:1:400
+    - HUNGER:2:400
+
+pvp:
+  friendly-fire: true
+  announce-human-kills: true
+  hologram-from-kills: 1
+
+loot:
+  # off = use categories saved in arenas.yml.
+  # relabel = re-roll auto chest categories each match. Manual /bd setchest stays.
+  # rescan = find chests in the live map each match, then assign categories.
+  chest-assignment: relabel
+
+player:
+  drop-inventory-on-death: true
+  disconnect-is-death: true
+  cancel-natural-regen: true
+
+world:
+  # Ticks 0-23999, or sunrise/day/noon/sunset/night/midnight.
+  start-time: sunset
+  # World ticks added each match second. 20 is vanilla speed. 0 freezes time.
+  advance-ticks-per-second: 0

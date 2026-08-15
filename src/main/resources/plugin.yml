@@ -1,0 +1,23 @@
+name: BlockingDead
+version: ${version}
+main: com.hobby.blockingdead.BlockingDeadPlugin
+api-version: "1.21"
+description: Hypixel Blocking Dead-inspired zombie survival minigame.
+authors: [Hobby]
+folia-supported: false
+depend: [BattleArena]
+softdepend: [WeaponMechanics, Multiverse-Core, WorldEdit]
+commands:
+  blockingdead:
+    description: Blocking Dead admin commands
+    aliases: [bd]
+    permission: blockingdead.admin
+    usage: /<command> <setspawn|setzspawn|setchest|scanchests|extractpos|setextract|listextract|reload|debug|info>
+  bdmaps:
+    description: Open the Blocking Dead map picker
+    aliases: [bdplay]
+    usage: /<command>
+permissions:
+  blockingdead.admin:
+    description: Set up maps and reload Blocking Dead
+    default: op

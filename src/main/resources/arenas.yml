@@ -1,0 +1,10 @@
+# Game data for Blocking Dead maps.
+# The map key should match the BattleArena map name.
+# Worlds are created/loaded with Multiverse-Core.
+maps:
+  hospital:
+    world: bd_hospital
+    player-spawns: []
+    extraction-zones: {}
+    chests: []
+    zombie-spawns: []

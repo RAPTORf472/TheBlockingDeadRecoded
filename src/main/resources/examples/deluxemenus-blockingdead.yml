@@ -1,0 +1,114 @@
+# Unused. Map picking is now a plugin GUI: /bdmaps
+# Kept as a DeluxeMenus reference only.
+#
+# DeluxeMenus map picker for Blocking Dead.
+#
+# Layout: glass frame, inner row empty except map wool.
+# Lime wool = joinable. Red wool = full or in-game.
+#
+# Needs: DeluxeMenus, PlaceholderAPI, BattleArena PAPI expansion.
+# Do not register open_command: bdmaps — the plugin owns that command now.
+#
+# Register in plugins/DeluxeMenus/config.yml only if you still want a DeluxeMenus copy:
+# gui_menus:
+#   blockingdead:
+#     file: blockingdead.yml
+
+menu_title: '&8Blocking Dead'
+# open_command:
+#   - bdmaps
+#   - bdplay
+register_command: false
+size: 27
+update_interval: 1
+open_commands:
+  - '[sound] BLOCK_CHEST_OPEN'
+items:
+  corner:
+    material: RED_STAINED_GLASS_PANE
+    slots:
+      - 0
+      - 8
+      - 18
+      - 26
+    display_name: '&r'
+  frame:
+    material: GRAY_STAINED_GLASS_PANE
+    slots:
+      - 1-7
+      - 9
+      - 17
+      - 19-25
+    display_name: '&r'
+
+  hospital_open:
+    material: LIME_WOOL
+    slot: 10
+    priority: 1
+    update: true
+    view_requirement:
+      requirements:
+        joinable:
+          type: javascript
+          expression: "(function(){var o=parseInt('%ba_BlockingDead_map_hospital_online_players%');var m=parseInt('%ba_BlockingDead_map_hospital_max_players%');var p=String('%ba_BlockingDead_map_hospital_phase%').toLowerCase();if(isNaN(o))o=0;if(isNaN(m))m=0;if(m<=0)return true;if(p==='ingame'||p==='victory')return false;return o<m;})()"
+    display_name: '&a&lHospital'
+    lore:
+      - ''
+      - '&7%ba_BlockingDead_map_hospital_online_players%&8/&7%ba_BlockingDead_map_hospital_max_players% &7players'
+      - '&aAvailable'
+      - ''
+      - '&eClick to join'
+    click_commands:
+      - '[close]'
+      - '[player] bdgame join hospital'
+      - '[sound] ENTITY_EXPERIENCE_ORB_PICKUP'
+  hospital_full:
+    material: RED_WOOL
+    slot: 10
+    priority: 2
+    update: true
+    display_name: '&c&lHospital'
+    lore:
+      - ''
+      - '&7%ba_BlockingDead_map_hospital_online_players%&8/&7%ba_BlockingDead_map_hospital_max_players% &7players'
+      - '&cFull'
+      - ''
+    click_commands:
+      - '[message] &cHospital is full.'
+      - '[sound] BLOCK_NOTE_BLOCK_BASS'
+
+  wastewater_open:
+    material: LIME_WOOL
+    slot: 11
+    priority: 1
+    update: true
+    view_requirement:
+      requirements:
+        joinable:
+          type: javascript
+          expression: "(function(){var o=parseInt('%ba_BlockingDead_map_wastewater_online_players%');var m=parseInt('%ba_BlockingDead_map_wastewater_max_players%');var p=String('%ba_BlockingDead_map_wastewater_phase%').toLowerCase();if(isNaN(o))o=0;if(isNaN(m))m=0;if(m<=0)return true;if(p==='ingame'||p==='victory')return false;return o<m;})()"
+    display_name: '&a&lWastewater'
+    lore:
+      - ''
+      - '&7%ba_BlockingDead_map_wastewater_online_players%&8/&7%ba_BlockingDead_map_wastewater_max_players% &7players'
+      - '&aAvailable'
+      - ''
+      - '&eClick to join'
+    click_commands:
+      - '[close]'
+      - '[player] bdgame join wastewater'
+      - '[sound] ENTITY_EXPERIENCE_ORB_PICKUP'
+  wastewater_full:
+    material: RED_WOOL
+    slot: 11
+    priority: 2
+    update: true
+    display_name: '&c&lWastewater'
+    lore:
+      - ''
+      - '&7%ba_BlockingDead_map_wastewater_online_players%&8/&7%ba_BlockingDead_map_wastewater_max_players% &7players'
+      - '&cFull'
+      - ''
+    click_commands:
+      - '[message] &cWastewater is full.'
+      - '[sound] BLOCK_NOTE_BLOCK_BASS'
