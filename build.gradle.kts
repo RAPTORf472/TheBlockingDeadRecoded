@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.hobby.blockingdead"
-version = "0.3.4"
+version = "0.3.15"
 
 java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(21))

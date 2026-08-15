@@ -43,6 +43,9 @@ public final class ConfigService {
         if (plugin.getGameManager().hasActiveSession()) {
             return false;
         }
+        if (plugin.chests() != null && plugin.chests().busy()) {
+            return false;
+        }
         load();
         return true;
     }

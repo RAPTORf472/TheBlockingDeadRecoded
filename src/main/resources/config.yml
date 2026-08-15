@@ -12,13 +12,12 @@ match:
   scoreboard: true
 
 extraction:
-  travel-window-seconds: 90
-  last-stand-seconds: 180
+  travel-window-seconds: 120
+  last-stand-seconds: 60
   fireworks-period-ticks: 40
   hunter-zombies: 12
   missed-effects:
     - BLINDNESS:1:400
-    - SLOWNESS:1:400
     - HUNGER:2:400
 
 pvp:
@@ -31,6 +30,29 @@ loot:
   # relabel = re-roll auto chest categories each match. Manual /bd setchest stays.
   # rescan = find chests in the live map each match, then assign categories.
   chest-assignment: relabel
+  # Setup-time chest placement on the template map. /bd populatechests overrides these.
+  # Default populate only adds chests. replace / replace-all require /bd confirm.
+  seed:
+    # One or more: scan | walls | corners | rooms | scatter | grid | outdoor | facade
+    # Space-separated or a YAML list. scan cannot mix with place modes.
+    mode: walls outdoor
+    count: 40
+    min-distance: 15
+    # Optional per-mode spacing. Omitted modes use min-distance.
+    # Mixed jobs space each chest only against others of the same mode.
+    min-distance-by-mode:
+      walls: 15
+      corners: 15
+      rooms: 15
+      scatter: 15
+      grid: 15
+      outdoor: 15
+      facade: 15
+    indoor-ceiling: 5
+    per-room: 2
+    keep-manual: true
+    # weighted | spread (special/medical stay apart)
+    categories: weighted
 
 player:
   drop-inventory-on-death: true

@@ -1,0 +1,20 @@
+---
+description: Blocking Dead ownership, locked match rules, and where to look
+alwaysApply: true
+---
+
+# Blocking Dead
+
+Read `ARCHITECTURE.md` before large changes. Command usage is in `COMMANDS.md`.
+
+This plugin owns match clock, loot, zombies, difficulty, extract, sidebar, map GUI, and chest seeding. BattleArena owns join/leave/countdown/spectators/map restore. WeaponMechanics owns guns.
+
+- Arena name `BlockingDead`. Join via `/bdgame`. Map key = BA map `name`.
+- BD data is `plugins/TheBlockingDead/arenas.yml`. Do not write BattleArena `arenas.yml` for chest labels.
+- Edit the BA **template** world. Live `ba-dynamic-*` clones are restored.
+- Win = alive inside the chosen extract zone at `max-duration`.
+- Timeline: QUIET (kits/chests/i-frames) → SURVIVAL at 0:30 → extract announce → last stand → end.
+- Disconnect / mid-match leave = death. Out of scope: stats, parties, cosmetics, zombie variants.
+- Populate default is additive. `replace` / `replace-all` require confirm. Seed jobs are tick-sliced on the main thread; never touch the world off-thread.
+- Paper 1.21.11, Java 21. Bump `build.gradle.kts` version when shipping a jar.
+- Ask the user immediately when there's any ambiguity

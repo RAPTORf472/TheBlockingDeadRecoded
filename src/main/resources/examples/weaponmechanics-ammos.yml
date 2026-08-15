@@ -1,0 +1,66 @@
+# Copy over plugins/WeaponMechanics/ammos/Default_Ammos.yml (or merge Item_Model into that file).
+# Rocket keeps WeaponMechanics' own look. Calibers use QualityArmory models in the merged pack.
+
+Rocket:
+  Item_Ammo:
+    Bullet_Item:
+      Type: TNT
+      Name: "<red>Rocket"
+      Lore:
+        - "<gray>High yield explosive ammo to load into a rocket launcher."
+        - "<dark_gray>Used by: RPG-7, Fatman"
+
+9mm:
+  Symbol: "9mm"
+  Item_Ammo:
+    Bullet_Item:
+      Type: IRON_NUGGET
+      Name: "<gold>9mm"
+      Lore:
+        - "<gray>Pistol and SMG ammunition."
+        - "<dark_gray>Used by: Glock, Uzi"
+      Item_Model: "qualityarmory:ammo9mm"
+
+"556":
+  Symbol: "5.56"
+  Item_Ammo:
+    Bullet_Item:
+      Type: IRON_INGOT
+      Name: "<gold>5.56"
+      Lore:
+        - "<gray>NATO rifle ammunition."
+        - "<dark_gray>Used by: M4A1"
+      Item_Model: "qualityarmory:ammo556"
+
+"762":
+  Symbol: "7.62"
+  Item_Ammo:
+    Bullet_Item:
+      Type: GOLD_NUGGET
+      Name: "<gold>7.62"
+      Lore:
+        - "<gray>Battle rifle and MG ammunition."
+        - "<dark_gray>Used by: AK-47, Kar98k, MG34"
+      Item_Model: "qualityarmory:ammo762"
+
+12_Gauge:
+  Symbol: "12g"
+  Item_Ammo:
+    Bullet_Item:
+      Type: GUNPOWDER
+      Name: "<gold>12 Gauge"
+      Lore:
+        - "<gray>Shotgun shells."
+        - "<dark_gray>Used by: Origin 12"
+      Item_Model: "qualityarmory:ammoshotgun"
+
+50_cal:
+  Symbol: ".50"
+  Item_Ammo:
+    Bullet_Item:
+      Type: GOLD_INGOT
+      Name: "<gold>.50 Cal"
+      Lore:
+        - "<gray>Heavy sniper ammunition."
+        - "<dark_gray>Used by: AX-50"
+      Item_Model: "qualityarmory:ammo50cal"

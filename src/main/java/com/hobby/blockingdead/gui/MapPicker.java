@@ -9,23 +9,33 @@ import net.kyori.adventure.text.format.TextDecoration;
 import org.battleplugins.arena.Arena;
 import org.battleplugins.arena.BattleArenaApi;
 import org.battleplugins.arena.competition.Competition;
+import org.battleplugins.arena.competition.LiveCompetition;
 import org.battleplugins.arena.competition.phase.CompetitionPhaseType;
+import org.battleplugins.arena.event.player.ArenaLeaveEvent;
+import org.battleplugins.arena.resolver.ResolverKeys;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -102,16 +112,16 @@ public final class MapPicker implements Listener {
 
     private ItemStack wool(String mapName) {
         Status status = status(mapName);
-        ItemStack item = new ItemStack(status.joinable() ? Material.LIME_WOOL : Material.RED_WOOL);
+        ItemStack item = new ItemStack(woolMaterial(status));
         ItemMeta meta = item.getItemMeta();
-        NamedTextColor color = status.joinable() ? NamedTextColor.GREEN : NamedTextColor.RED;
+        NamedTextColor color = woolColor(status);
         meta.displayName(Component.text(pretty(mapName), color, TextDecoration.BOLD)
                 .decoration(TextDecoration.ITALIC, false));
         List<Component> lore = new ArrayList<>();
         lore.add(Component.empty());
         lore.add(Component.text(status.online() + "/" + status.max() + " players", NamedTextColor.GRAY)
                 .decoration(TextDecoration.ITALIC, false));
-        lore.add(Component.text(status.joinable() ? "Available" : "Full", color)
+        lore.add(Component.text(phaseLabel(status), color)
                 .decoration(TextDecoration.ITALIC, false));
         lore.add(Component.empty());
         if (status.joinable()) {
@@ -125,19 +135,46 @@ public final class MapPicker implements Listener {
         return item;
     }
 
+    private static Material woolMaterial(Status status) {
+        if (status.kind() == PhaseKind.STARTING) {
+            return Material.YELLOW_WOOL;
+        }
+        return status.joinable() ? Material.LIME_WOOL : Material.RED_WOOL;
+    }
+
+    private static NamedTextColor woolColor(Status status) {
+        if (status.kind() == PhaseKind.STARTING) {
+            return NamedTextColor.YELLOW;
+        }
+        return status.joinable() ? NamedTextColor.GREEN : NamedTextColor.RED;
+    }
+
+    private static String phaseLabel(Status status) {
+        return switch (status.kind()) {
+            case WAITING -> "Waiting";
+            case STARTING -> status.startSeconds() > 0
+                    ? "Starting in " + status.startSeconds() + "s"
+                    : "Starting";
+            case IN_GAME -> "In game";
+            case ENDING -> "Ending";
+        };
+    }
+
     private Status status(String mapName) {
         Arena arena = BattleArenaApi.get().getArena("BlockingDead");
         int max = Math.max(1, plugin.configs().plugin().maxPlayers());
         if (arena == null) {
-            return new Status(true, 0, max);
+            return new Status(true, 0, max, PhaseKind.WAITING, 0);
         }
         List<Competition<?>> competitions = BattleArenaApi.get().getCompetitions(arena, mapName);
         if (competitions.isEmpty()) {
-            return new Status(true, 0, max);
+            return new Status(true, 0, max, PhaseKind.WAITING, 0);
         }
         boolean joinable = false;
         int online = 0;
         int capacity = max;
+        PhaseKind kind = PhaseKind.WAITING;
+        int startSeconds = 0;
         for (Competition<?> competition : competitions) {
             capacity = Math.max(1, competition.getMaxPlayers());
             online = Math.max(online, competition.getAlivePlayerCount());
@@ -147,8 +184,43 @@ public final class MapPicker implements Listener {
             if (openPhase && competition.getAlivePlayerCount() < capacity) {
                 joinable = true;
             }
+            PhaseKind next = kindOf(phase);
+            if (next.ordinal() >= kind.ordinal()) {
+                kind = next;
+                if (next == PhaseKind.STARTING) {
+                    startSeconds = remainingStartSeconds(competition);
+                }
+            }
         }
-        return new Status(joinable, online, capacity);
+        return new Status(joinable, online, capacity, kind, startSeconds);
+    }
+
+    private static PhaseKind kindOf(CompetitionPhaseType<?, ?> phase) {
+        if (phase == null || CompetitionPhaseType.WAITING.equals(phase)) {
+            return PhaseKind.WAITING;
+        }
+        if (CompetitionPhaseType.COUNTDOWN.equals(phase)) {
+            return PhaseKind.STARTING;
+        }
+        if (CompetitionPhaseType.VICTORY.equals(phase)) {
+            return PhaseKind.ENDING;
+        }
+        return PhaseKind.IN_GAME;
+    }
+
+    private static int remainingStartSeconds(Competition<?> competition) {
+        if (!(competition instanceof LiveCompetition<?> live)) {
+            return 0;
+        }
+        var resolver = live.resolve();
+        if (!resolver.has(ResolverKeys.REMAINING_START_TIME)) {
+            return 0;
+        }
+        Duration remaining = resolver.resolve(ResolverKeys.REMAINING_START_TIME);
+        if (remaining == null || remaining.isNegative()) {
+            return 0;
+        }
+        return (int) remaining.toSeconds();
     }
 
     private void join(Player player, String mapName, boolean joinable) {
@@ -200,6 +272,95 @@ public final class MapPicker implements Listener {
         }
     }
 
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        Player player = event.getPlayer();
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> giveLobbyCompass(player), 1L);
+    }
+
+    @EventHandler
+    public void onArenaLeave(ArenaLeaveEvent event) {
+        Player player = event.getPlayer();
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> giveLobbyCompass(player), 2L);
+    }
+
+    @EventHandler
+    public void onInteract(PlayerInteractEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND) {
+            return;
+        }
+        Action action = event.getAction();
+        if (action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK) {
+            return;
+        }
+        if (!isMenuCompass(event.getItem())) {
+            return;
+        }
+        event.setCancelled(true);
+        if (inMatchOrArena(event.getPlayer())) {
+            return;
+        }
+        open(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onDrop(PlayerDropItemEvent event) {
+        if (isMenuCompass(event.getItemDrop().getItemStack())) {
+            event.setCancelled(true);
+        }
+    }
+
+    public void giveLobbyCompass(Player player) {
+        if (player == null || !player.isOnline() || inMatchOrArena(player) || hasMenuCompass(player)) {
+            return;
+        }
+        ItemStack compass = menuCompass();
+        PlayerInventory inventory = player.getInventory();
+        for (int slot = 0; slot < 9; slot++) {
+            ItemStack existing = inventory.getItem(slot);
+            if (existing == null || existing.getType().isAir()) {
+                inventory.setItem(slot, compass);
+                return;
+            }
+        }
+        inventory.addItem(compass);
+    }
+
+    private boolean inMatchOrArena(Player player) {
+        return plugin.getGameManager().session(player) != null || BattleArenaApi.get().isInArena(player);
+    }
+
+    private boolean hasMenuCompass(Player player) {
+        for (ItemStack item : player.getInventory().getContents()) {
+            if (isMenuCompass(item)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isMenuCompass(ItemStack item) {
+        if (item == null || item.getType() != Material.COMPASS || !item.hasItemMeta()) {
+            return false;
+        }
+        return item.getItemMeta().getPersistentDataContainer().has(plugin.keys().menuCompass, PersistentDataType.BYTE);
+    }
+
+    private ItemStack menuCompass() {
+        ItemStack item = new ItemStack(Material.COMPASS);
+        ItemMeta meta = item.getItemMeta();
+        meta.displayName(Component.text("Blocking Dead", NamedTextColor.GREEN, TextDecoration.BOLD)
+                .decoration(TextDecoration.ITALIC, false));
+        meta.lore(List.of(
+                Component.empty(),
+                Component.text("Right-click to choose a map", NamedTextColor.GRAY)
+                        .decoration(TextDecoration.ITALIC, false)
+        ));
+        meta.getPersistentDataContainer().set(plugin.keys().menuCompass, PersistentDataType.BYTE, (byte) 1);
+        item.setItemMeta(meta);
+        return item;
+    }
+
     private static ItemStack pane(Material material) {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
@@ -246,6 +407,13 @@ public final class MapPicker implements Listener {
         }
     }
 
-    private record Status(boolean joinable, int online, int max) {
+    private record Status(boolean joinable, int online, int max, PhaseKind kind, int startSeconds) {
+    }
+
+    private enum PhaseKind {
+        WAITING,
+        STARTING,
+        IN_GAME,
+        ENDING
     }
 }

@@ -3,6 +3,7 @@ package com.hobby.blockingdead.config;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.potion.PotionType;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -172,6 +173,8 @@ public final class LootConfig {
             String ammo,
             boolean magazine,
             Material material,
+            PotionType potion,
+            int potionSeconds,
             int min,
             int max
     ) {
@@ -192,6 +195,7 @@ public final class LootConfig {
         public enum Type {
             EMPTY,
             VANILLA,
+            FIRST_AID_KIT,
             WEAPONMECHANICS,
             WEAPONMECHANICS_AMMO
         }
@@ -210,6 +214,8 @@ public final class LootConfig {
                     section.getString("ammo", ""),
                     section.getBoolean("magazine", true),
                     material == null ? Material.AIR : material,
+                    parsePotion(section.getString("potion")),
+                    Math.max(0, section.getInt("potion-seconds", 0)),
                     min,
                     max
             );
@@ -227,6 +233,8 @@ public final class LootConfig {
                     string(map, "ammo", ""),
                     booleanValue(map.get("magazine"), true),
                     material == null ? Material.AIR : material,
+                    parsePotion(string(map, "potion", "")),
+                    Math.max(0, intValue(map.get("potion-seconds"), 0)),
                     intValue(map.get("min"), amount),
                     intValue(map.get("max"), amount)
             );
@@ -237,9 +245,28 @@ public final class LootConfig {
             return value == null ? fallback : String.valueOf(value);
         }
 
+        private static PotionType parsePotion(String raw) {
+            if (raw == null || raw.isBlank()) {
+                return null;
+            }
+            String key = raw.toLowerCase(Locale.ROOT).trim().replace('-', '_').replace(' ', '_');
+            return switch (key) {
+                case "strong_healing", "healing_2", "health_2", "instant_health_2",
+                     "health_potion_2", "potion_of_healing_2" -> PotionType.STRONG_HEALING;
+                default -> {
+                    try {
+                        yield PotionType.valueOf(key.toUpperCase(Locale.ROOT));
+                    } catch (IllegalArgumentException ignored) {
+                        yield null;
+                    }
+                }
+            };
+        }
+
         private static Type parseType(String raw) {
             return switch (raw.toLowerCase(Locale.ROOT)) {
                 case "vanilla" -> Type.VANILLA;
+                case "first-aid-kit", "first_aid_kit", "firstaid" -> Type.FIRST_AID_KIT;
                 case "weaponmechanics" -> Type.WEAPONMECHANICS;
                 case "weaponmechanics-ammo" -> Type.WEAPONMECHANICS_AMMO;
                 default -> Type.EMPTY;

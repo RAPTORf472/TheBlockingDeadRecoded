@@ -1,32 +1,37 @@
 spawn:
-  # Values below 12 are raised to 12 so zombies cannot spawn on top of players.
-  min-distance-from-player: 16
-  max-distance-from-player: 48
+  min-distance-from-player: 20
+  max-distance-from-player: 50
   min-air-height: 2
   max-attempts-per-tick: 4
   last-stand-attempts-per-tick: 12
-  require-solid-ground: true
+  require-solid-ground: false
   tick-period: 10
-  nearby-weight: 8
-  marker-weight: 3
-  wander-weight: 1
-  wander-min-distance: 16
-
-# Use lists. Dotted keys like 0.00 are nested paths in Bukkit YAML and will be ignored.
 population:
-  - { at: 0, count: 15 }
-  - { at: 0.5, count: 30 }
-  - { at: 1, count: 50 }
-
+  - at: 0
+    count: 25
+  - at: 0.25
+    count: 30
+  - at: 0.50
+    count: 35
+  - at: 0.75
+    count: 40
+  - at: 1
+    count: 50
 last-stand-population: 70
-
-# Minecraft pitch is 0.5-2.0. 0.5 is the lowest vanilla growl.
-sound-pitch: 0.5
-
 attributes:
   health:
-    - { at: 0, value: 20.0 }
-    - { at: 1, value: 40.0 }
+    - at: 0
+      value: 20.0
+    - at: 1
+      value: 20.0
   speed:
-    - { at: 0, value: 0.23 }
-    - { at: 1, value: 0.32 }
+    - at: 0
+      value: 0.12
+    - at: 0.25
+      value: 0.18
+    - at: 0.50
+      value: 0.23
+    - at: 0.75
+      value: 0.27
+    - at: 1
+      value: 0.30

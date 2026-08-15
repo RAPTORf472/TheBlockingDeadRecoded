@@ -6,6 +6,9 @@ import com.hobby.blockingdead.config.MapConfig;
 import com.hobby.blockingdead.config.PluginConfig;
 import com.hobby.blockingdead.game.GameState;
 import com.hobby.blockingdead.game.MatchSession;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
+import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -13,6 +16,9 @@ import org.bukkit.block.Container;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.PotionMeta;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -226,13 +232,56 @@ public final class LootManager {
                 if (entry.material() == Material.AIR || amount <= 0) {
                     yield List.of();
                 }
-                yield splitAmount(new ItemStack(entry.material(), 1), amount);
+                ItemStack item = new ItemStack(entry.material(), 1);
+                applyPotion(item, entry);
+                yield splitAmount(item, amount);
+            }
+            case FIRST_AID_KIT -> {
+                if (amount <= 0) {
+                    yield List.of();
+                }
+                List<ItemStack> kits = new ArrayList<>();
+                for (int i = 0; i < amount; i++) {
+                    kits.add(FirstAidKit.create(plugin));
+                }
+                yield kits;
             }
             case WEAPONMECHANICS -> plugin.weapons().generateWeapon(entry.weapon()).stream().toList();
             case WEAPONMECHANICS_AMMO -> plugin.weapons().generateAmmo(entry.ammo(), entry.magazine())
                     .map(template -> splitAmount(template, amount))
                     .orElseGet(List::of);
         };
+    }
+
+    private static void applyPotion(ItemStack item, LootConfig.LootEntry entry) {
+        if (entry.potion() == null || !(item.getItemMeta() instanceof PotionMeta meta)) {
+            return;
+        }
+        if (entry.potionSeconds() <= 0) {
+            meta.setBasePotionType(entry.potion());
+            item.setItemMeta(meta);
+            return;
+        }
+        meta.setBasePotionType(PotionType.WATER);
+        meta.clearCustomEffects();
+        int ticks = entry.potionSeconds() * 20;
+        for (PotionEffect effect : entry.potion().getPotionEffects()) {
+            int duration = effect.getType().isInstant() ? 1 : ticks;
+            meta.addCustomEffect(new PotionEffect(
+                    effect.getType(),
+                    duration,
+                    effect.getAmplifier(),
+                    false,
+                    true,
+                    true
+            ), true);
+        }
+        meta.setColor(Color.fromRGB(0x7CAFC6));
+        if (entry.potion() == PotionType.SWIFTNESS) {
+            meta.displayName(Component.text("Potion of Swiftness")
+                    .decoration(TextDecoration.ITALIC, false));
+        }
+        item.setItemMeta(meta);
     }
 
     private static List<ItemStack> splitAmount(ItemStack template, int total) {

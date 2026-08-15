@@ -9,9 +9,11 @@ import com.hobby.blockingdead.extraction.ExtractionManager;
 import com.hobby.blockingdead.game.GameManager;
 import com.hobby.blockingdead.gui.MapPicker;
 import com.hobby.blockingdead.hologram.KillHologramManager;
+import com.hobby.blockingdead.listener.FirstAidListener;
 import com.hobby.blockingdead.listener.MatchListener;
 import com.hobby.blockingdead.listener.ZombieSpawnListener;
 import com.hobby.blockingdead.loot.LootManager;
+import com.hobby.blockingdead.loot.ChestSeeder;
 import com.hobby.blockingdead.loot.WeaponService;
 import com.hobby.blockingdead.player.PlayerManager;
 import com.hobby.blockingdead.scoreboard.MatchScoreboardManager;
@@ -41,6 +43,7 @@ public final class BlockingDeadPlugin extends JavaPlugin {
     private KillHologramManager hologramManager;
     private MatchScoreboardManager scoreboardManager;
     private MapPicker mapPicker;
+    private ChestSeeder chestSeeder;
 
     public static BlockingDeadPlugin get() {
         return instance;
@@ -66,10 +69,12 @@ public final class BlockingDeadPlugin extends JavaPlugin {
         hologramManager = new KillHologramManager(this);
         scoreboardManager = new MatchScoreboardManager(this);
         mapPicker = new MapPicker(this);
+        chestSeeder = new ChestSeeder(this);
         gameManager = new GameManager(this);
 
         getServer().getPluginManager().registerEvents(new MatchListener(this), this);
         getServer().getPluginManager().registerEvents(new ZombieSpawnListener(this), this);
+        getServer().getPluginManager().registerEvents(new FirstAidListener(this), this);
         getServer().getPluginManager().registerEvents(mapPicker, this);
 
         BlockingDeadCommand command = new BlockingDeadCommand(this);
@@ -94,6 +99,9 @@ public final class BlockingDeadPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (chestSeeder != null) {
+            chestSeeder.cancel("Plugin disabled.");
+        }
         instance = null;
     }
 
@@ -143,6 +151,10 @@ public final class BlockingDeadPlugin extends JavaPlugin {
 
     public MapPicker mapPicker() {
         return mapPicker;
+    }
+
+    public ChestSeeder chests() {
+        return chestSeeder;
     }
 
     public void debug(String message) {

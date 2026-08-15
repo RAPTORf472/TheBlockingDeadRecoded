@@ -12,7 +12,7 @@ commands:
     description: Blocking Dead admin commands
     aliases: [bd]
     permission: blockingdead.admin
-    usage: /<command> <setspawn|setzspawn|setchest|scanchests|extractpos|setextract|listextract|reload|debug|info>
+    usage: /<command> <setspawn|setzspawn|setchest|scanchests|populatechests|clearchests|confirm|cancelseed|extractpos|setextract|listextract|reload|debug|info>
   bdmaps:
     description: Open the Blocking Dead map picker
     aliases: [bdplay]

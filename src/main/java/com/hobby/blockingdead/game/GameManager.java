@@ -231,6 +231,18 @@ public final class GameManager {
         return !sessions.isEmpty();
     }
 
+    public boolean isWorldInUse(World world) {
+        if (world == null) {
+            return false;
+        }
+        for (MatchSession session : sessions.values()) {
+            if (session.world() != null && session.world().getUID().equals(world.getUID())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @SuppressWarnings("removal")
     public void applyWorldTime(World world) {
         PluginConfig config = plugin.configs().plugin();

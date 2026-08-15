@@ -175,7 +175,7 @@ public final class ChestScanner {
         }
     }
 
-    private static boolean isLootContainer(Material material) {
+    public static boolean isLootContainer(Material material) {
         return material == Material.CHEST
                 || material == Material.TRAPPED_CHEST
                 || material == Material.BARREL;

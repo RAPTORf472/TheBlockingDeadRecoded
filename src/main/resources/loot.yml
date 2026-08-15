@@ -60,32 +60,40 @@ tables:
         min: 8
         max: 16
       food:
-        weight: 22
+        weight: 16
         type: vanilla
         material: BREAD
         min: 1
         max: 3
-      pistol:
-        weight: 6
-        type: weaponmechanics
-        weapon: Glock
+      first_aid:
+        weight: 8
+        type: first-aid-kit
+        amount: 1
+      iron_chest:
+        weight: 2
+        type: vanilla
+        material: IRON_CHESTPLATE
+        amount: 1
+      leather_legs:
+        weight: 3
+        type: vanilla
+        material: LEATHER_LEGGINGS
+        amount: 1
+      speed:
+        weight: 3
+        type: vanilla
+        material: POTION
+        potion: swiftness
+        potion-seconds: 30
+        amount: 1
       kar98:
         weight: 10
         type: weaponmechanics
         weapon: Kar98k
-      magnum:
-        weight: 4
-        type: weaponmechanics
-        weapon: 357_Magnum
       grenade:
         weight: 3
         type: weaponmechanics
         weapon: Grenade
-      medkit:
-        weight: 2
-        type: vanilla
-        material: GOLDEN_APPLE
-        amount: 1
 
   supplies:
     rolls: 7
@@ -93,13 +101,13 @@ tables:
     max-guns: 0
     entries:
       food_bread:
-        weight: 28
+        weight: 15
         type: vanilla
         material: BREAD
         min: 3
         max: 6
       food_beef:
-        weight: 18
+        weight: 10
         type: vanilla
         material: COOKED_BEEF
         min: 2
@@ -125,10 +133,26 @@ tables:
         magazine: false
         min: 8
         max: 16
-      medkit:
-        weight: 4
+      first_aid:
+        weight: 14
+        type: first-aid-kit
+        amount: 1
+      iron_chest:
+        weight: 9
         type: vanilla
-        material: GOLDEN_APPLE
+        material: IRON_CHESTPLATE
+        amount: 1
+      leather_legs:
+        weight: 3
+        type: vanilla
+        material: LEATHER_LEGGINGS
+        amount: 1
+      speed:
+        weight: 7
+        type: vanilla
+        material: POTION
+        potion: swiftness
+        potion-seconds: 30
         amount: 1
 
   ammo:
@@ -172,11 +196,15 @@ tables:
         min: 2
         max: 4
       food:
-        weight: 4
+        weight: 2
         type: vanilla
         material: BREAD
         min: 1
         max: 2
+      first_aid:
+        weight: 2
+        type: first-aid-kit
+        amount: 1
 
   light:
     rolls: 5
@@ -191,10 +219,6 @@ tables:
         weight: 10
         type: weaponmechanics
         weapon: Uzi
-      magnum:
-        weight: 6
-        type: weaponmechanics
-        weapon: 357_Magnum
       ammo_9mm:
         weight: 16
         type: weaponmechanics-ammo
@@ -217,11 +241,27 @@ tables:
         min: 4
         max: 8
       food:
-        weight: 10
+        weight: 7
         type: vanilla
         material: BREAD
         min: 1
         max: 2
+      first_aid:
+        weight: 3
+        type: first-aid-kit
+        amount: 1
+      leather_legs:
+        weight: 2
+        type: vanilla
+        material: LEATHER_LEGGINGS
+        amount: 1
+      speed:
+        weight: 2
+        type: vanilla
+        material: POTION
+        potion: swiftness
+        potion-seconds: 30
+        amount: 1
       grenade:
         weight: 4
         type: weaponmechanics
@@ -244,18 +284,6 @@ tables:
         weight: 10
         type: weaponmechanics
         weapon: Origin_12
-      aug:
-        weight: 7
-        type: weaponmechanics
-        weapon: AUG
-      fal:
-        weight: 6
-        type: weaponmechanics
-        weapon: FN_FAL
-      stg:
-        weight: 5
-        type: weaponmechanics
-        weapon: STG44
       ammo_556:
         weight: 14
         type: weaponmechanics-ammo
@@ -278,11 +306,32 @@ tables:
         min: 2
         max: 6
       food:
-        weight: 5
+        weight: 3
         type: vanilla
         material: COOKED_BEEF
         min: 1
         max: 2
+      first_aid:
+        weight: 2
+        type: first-aid-kit
+        amount: 1
+      iron_chest:
+        weight: 2
+        type: vanilla
+        material: IRON_CHESTPLATE
+        amount: 1
+      leather_legs:
+        weight: 2
+        type: vanilla
+        material: LEATHER_LEGGINGS
+        amount: 1
+      speed:
+        weight: 2
+        type: vanilla
+        material: POTION
+        potion: swiftness
+        potion-seconds: 30
+        amount: 1
       grenade:
         weight: 3
         type: weaponmechanics
@@ -335,9 +384,20 @@ tables:
         type: weaponmechanics
         weapon: Grenade
       food:
-        weight: 2
+        weight: 1
         type: vanilla
         material: COOKED_BEEF
+        amount: 1
+      first_aid:
+        weight: 1
+        type: first-aid-kit
+        amount: 1
+      speed:
+        weight: 1
+        type: vanilla
+        material: POTION
+        potion: swiftness
+        potion-seconds: 30
         amount: 1
 
   medical:
@@ -345,20 +405,36 @@ tables:
     min-guns: 0
     max-guns: 0
     entries:
-      medkit:
-        weight: 40
-        type: vanilla
-        material: GOLDEN_APPLE
+      first_aid:
+        weight: 52
+        type: first-aid-kit
         min: 1
         max: 2
+      iron_chest:
+        weight: 3
+        type: vanilla
+        material: IRON_CHESTPLATE
+        amount: 1
+      leather_legs:
+        weight: 4
+        type: vanilla
+        material: LEATHER_LEGGINGS
+        amount: 1
+      speed:
+        weight: 8
+        type: vanilla
+        material: POTION
+        potion: swiftness
+        potion-seconds: 30
+        amount: 1
       food:
-        weight: 28
+        weight: 20
         type: vanilla
         material: BREAD
         min: 2
         max: 4
       food_beef:
-        weight: 12
+        weight: 8
         type: vanilla
         material: COOKED_BEEF
         min: 1
